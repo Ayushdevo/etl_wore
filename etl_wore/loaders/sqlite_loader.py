@@ -22,6 +22,8 @@ class SqliteLoader(BaseLoader):
         self.db_path = db_path
         if not isinstance(table_name, str) or not table_name or "\x00" in table_name:
             raise ValueError("table_name must be a nonempty string without NUL bytes")
+        if _identifier_key(table_name).startswith("sqlite_"):
+            raise ValueError("table_name uses SQLite's reserved sqlite_ prefix")
         self.table_name = table_name
         self._conn = None
         self._lock = RLock()

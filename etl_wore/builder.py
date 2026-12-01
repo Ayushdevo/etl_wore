@@ -1,6 +1,6 @@
 """Construct pipelines from a closed, validated set of built-in components."""
 
-import codecs
+import io
 import math
 import os
 from copy import deepcopy
@@ -93,9 +93,9 @@ def _encoding(value):
     if not _string(value):
         return False
     try:
-        codecs.lookup(value)
-        return True
-    except LookupError:
+        with io.TextIOWrapper(io.BytesIO(), encoding=value):
+            return True
+    except (LookupError, ValueError):
         return False
 
 

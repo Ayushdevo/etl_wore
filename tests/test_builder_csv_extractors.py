@@ -25,3 +25,9 @@ def test_csv_source_preserves_quoted_delimiters(tmp_path):
 def test_csv_source_bad_options(options):
     with pytest.raises(ConfigurationError, match=r"extractors\[0\]"):
         _component(dict(type="csv", **options), _EXTRACTORS, "extractors[0]")
+
+
+@pytest.mark.parametrize("kind", ["csv", "json"])
+def test_binary_codec_rejected_during_build(kind):
+    with pytest.raises(ConfigurationError, match="encoding"):
+        _component({"type": kind, "filepath": "input", "encoding": "hex"}, _EXTRACTORS, "source")

@@ -168,3 +168,13 @@ def test_invalid_metrics_path_is_a_cli_error_before_execution(tmp_path):
         main(["--spec", str(path), "--metrics-path", "bad\0path"])
     assert exc.value.code == 2
     assert not (tmp_path / "out.jsonl").exists()
+
+
+@pytest.mark.parametrize("relative", ["reports", "input.csv/metrics.json"])
+def test_unusable_metrics_destination_prevents_loading(tmp_path, relative):
+    spec = make_spec(tmp_path)
+    (tmp_path / "reports").mkdir()
+    with pytest.raises(SystemExit) as exc:
+        main(["--spec", str(spec), "--metrics-path", str(tmp_path / relative)])
+    assert exc.value.code == 2
+    assert not (tmp_path / "out.jsonl").exists()

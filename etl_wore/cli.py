@@ -52,6 +52,9 @@ def main(argv=None):
             if destination is not None and _same_path(destination, args.spec):
                 raise ConfigurationError("Output destination must not overwrite the specification")
         if args.metrics_path:
+            metrics = Path(args.metrics_path)
+            if metrics.is_dir() or any(parent.exists() and not parent.is_dir() for parent in metrics.parents):
+                raise ConfigurationError("Metrics destination must be a file under a directory")
             protected = [
                 getattr(component, name)
                 for component in pipeline.extractors + pipeline.loaders

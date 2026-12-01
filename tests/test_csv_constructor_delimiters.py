@@ -6,3 +6,9 @@ from etl_wore.loaders.csv_loader import CsvLoader
 def test_invalid_delimiters_fail_before_io(factory, delimiter):
     with pytest.raises(ValueError):
         factory('unused.csv', delimiter=delimiter)
+
+
+@pytest.mark.parametrize("factory", [CsvExtractor, CsvLoader])
+def test_quote_cannot_also_separate_columns(factory):
+    with pytest.raises(ValueError, match="delimiter"):
+        factory("unused.csv", delimiter='"')

@@ -86,7 +86,7 @@ def _strings(value):
 
 
 def _delimiter(value):
-    return isinstance(value, str) and len(value) == 1 and value not in "\r\n\0"
+    return isinstance(value, str) and len(value) == 1 and value not in '"\r\n\0'
 
 
 def _encoding(value):

@@ -13,3 +13,9 @@ def test_delimiter_detection_with_long_first_field(tmp_path):
     value = "x" * 3000
     path.write_text(f"id;label\n{value};yes\n")
     assert list(CsvExtractor(path).extract()) == [{"id": value, "label": "yes"}]
+
+
+def test_blank_records_before_csv_header(tmp_path):
+    path = tmp_path / "export.csv"
+    path.write_bytes(b"\r\n\r\nid,name\r\n1,Ada\r\n")
+    assert list(CsvExtractor(path).extract()) == [{"id": "1", "name": "Ada"}]

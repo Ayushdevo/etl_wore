@@ -40,6 +40,10 @@ class CsvExtractor(BaseExtractor):
                     delimiter = self.delimiter
 
                 reader = csv.DictReader(f, delimiter=delimiter, strict=True)
+                while reader.fieldnames == []:
+                    reader.fieldnames = next(reader.reader, None)
+                    if reader.fieldnames is None:
+                        return
                 headers = reader.fieldnames
                 if headers is not None and (any(not name for name in headers) or len(set(headers)) != len(headers)):
                     raise ExtractionError("CSV column names must be nonempty and unique")

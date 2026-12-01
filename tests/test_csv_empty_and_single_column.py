@@ -6,3 +6,10 @@ def test_csv_shapes(tmp_path, text, expected):
     path = tmp_path / "data.csv"
     path.write_bytes(text.encode())
     assert list(CsvExtractor(str(path)).extract()) == expected
+
+
+def test_delimiter_detection_with_long_first_field(tmp_path):
+    path = tmp_path / "long.csv"
+    value = "x" * 3000
+    path.write_text(f"id;label\n{value};yes\n")
+    assert list(CsvExtractor(path).extract()) == [{"id": value, "label": "yes"}]

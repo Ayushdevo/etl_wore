@@ -24,6 +24,11 @@ class CsvExtractor(BaseExtractor):
             with open(self.filepath, mode="r", encoding=self.encoding, newline="") as f:
                 if not self.delimiter:
                     sample = f.read(2048)
+                    if f.read(1):
+                        # The partial last row can make Sniffer fall back to comma.
+                        boundary = max(sample.rfind("\n"), sample.rfind("\r"))
+                        if boundary >= 0:
+                            sample = sample[:boundary + 1]
                     f.seek(0)
                     if not sample:
                         return

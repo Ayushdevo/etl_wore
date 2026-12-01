@@ -26,6 +26,8 @@ class DeduplicationTransformer(BaseTransformer):
         self._seen_keys.clear()
 
     def transform(self, record: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        if not isinstance(record, dict):
+            raise TransformationError("Record must be an object")
         try:
             composite_key = tuple((k in record, _freeze(record.get(k))) for k in self.key_fields)
             hash(composite_key)

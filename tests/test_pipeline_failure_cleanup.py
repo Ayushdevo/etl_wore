@@ -18,3 +18,26 @@ def test_all_loaders_close_on_failure(failure):
         pipeline.run()
     first.close.assert_called_once()
     second.close.assert_called_once()
+
+
+@pytest.mark.parametrize("resource", ["iterator", "loader"])
+def test_close_failure_visible_in_callers_except_block(resource):
+    class EmptyIterator:
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            raise StopIteration
+
+    iterator = EmptyIterator()
+    iterator.close = Mock()
+    source, sink = Mock(), Mock()
+    source.extract.return_value = iterator
+    target = iterator if resource == "iterator" else sink
+    target.close.side_effect = RuntimeError("cleanup failed")
+    pipeline = Pipeline("recovery").add_extractor(source).add_loader(sink)
+    try:
+        raise ValueError("earlier error")
+    except ValueError:
+        with pytest.raises(RuntimeError, match="cleanup failed"):
+            pipeline.run()

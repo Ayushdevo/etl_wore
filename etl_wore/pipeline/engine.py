@@ -2,7 +2,6 @@
 Core Pipeline execution engine.
 """
 
-import sys
 from copy import deepcopy
 from typing import List
 
@@ -48,6 +47,7 @@ class Pipeline:
         ctx = PipelineContext(self.name)
         logger.info(f"Starting pipeline '{self.name}'...")
 
+        run_completed = False
         try:
             for transformer in self.transformers:
                 if isinstance(transformer, BaseTransformer):
@@ -55,6 +55,7 @@ class Pipeline:
             batch = []
             for extractor in self.extractors:
                 iterator = iter(extractor.extract())
+                iteration_completed = False
                 try:
                     for record in iterator:
                         ctx.records_extracted += 1
@@ -75,22 +76,22 @@ class Pipeline:
                         if len(batch) >= self.batch_size:
                             self._flush_batch(batch, ctx)
                             batch = []
+                    iteration_completed = True
                 finally:
                     close = getattr(iterator, "close", None)
                     if close is not None:
-                        processing_failed = sys.exc_info()[0] is not None
                         try:
                             close()
                         except Exception:
-                            if not processing_failed:
+                            if iteration_completed:
                                 raise
 
             if batch:
                 self._flush_batch(batch, ctx)
+            run_completed = True
 
         finally:
             # Attempt every close, preserve an active processing error, and finalize metrics.
-            processing_failed = sys.exc_info()[0] is not None
             close_error = None
             for loader in self.loaders:
                 try:
@@ -99,7 +100,7 @@ class Pipeline:
                     if close_error is None:
                         close_error = exc
             ctx.finish()
-            if close_error is not None and not processing_failed:
+            if close_error is not None and run_completed:
                 raise close_error
 
         logger.info(f"Pipeline '{self.name}' finished. Stats: {ctx.summary()}")

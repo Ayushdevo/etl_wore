@@ -21,3 +21,8 @@ def test_config_cannot_change_after_construction():
 def test_invalid_output_format():
     with pytest.raises(ValueError):
         DateNormalizer(["date"], output_format=None)
+
+
+def test_repeated_field_does_not_reparse_formatted_output():
+    normalizer = DateNormalizer(["when", "when"], output_format="%d/%m/%Y")
+    assert normalizer.transform({"when": "2024-03-04"}) == {"when": "04/03/2024"}

@@ -15,7 +15,7 @@ class DateNormalizer(BaseTransformer):
             raise ValueError("date_fields must be a nonempty sequence of field names")
         if not isinstance(output_format, str) or not output_format:
             raise ValueError("output_format must be a nonempty string")
-        self.date_fields = tuple(date_fields)
+        self.date_fields = tuple(dict.fromkeys(date_fields))
         self.output_format = output_format
 
     def transform(self, record: Dict[str, Any]) -> Optional[Dict[str, Any]]:

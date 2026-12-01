@@ -3,7 +3,6 @@ REST API extractor with pagination support.
 """
 
 import math
-import sys
 from urllib.parse import urlparse, urlsplit, urlunsplit, parse_qsl
 from typing import Any, Dict, Generator, Optional
 
@@ -75,6 +74,7 @@ class RestApiExtractor(BaseExtractor):
         response = requests.get(
             endpoint, headers=self.headers, params=params, timeout=self.timeout
         )
+        completed = False
         try:
             try:
                 response.raise_for_status()
@@ -82,19 +82,18 @@ class RestApiExtractor(BaseExtractor):
                 if response.status_code in (408, 429) or 500 <= response.status_code <= 599:
                     raise _TransientHttpError(str(exc), response=response) from exc
                 raise
-            if response.status_code == 204:
-                return []
-            return response.json(
+            result = [] if response.status_code == 204 else response.json(
                 parse_float=_finite_float,
                 parse_constant=_reject_constant,
                 object_pairs_hook=_unique_object,
             )
+            completed = True
+            return result
         finally:
-            processing_failed = sys.exc_info()[0] is not None
             try:
                 response.close()
             except Exception:
-                if not processing_failed:
+                if completed:
                     raise
 
     def extract(self) -> Generator[Dict[str, Any], None, None]:

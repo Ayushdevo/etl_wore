@@ -35,3 +35,14 @@ def test_bad_json_is_not_retried():
         with pytest.raises(ValueError):
             RestApiExtractor("https://example.test")._fetch_page(1)
         assert get.call_count == 1
+
+
+def test_request_timeout_response_retries_the_same_page():
+    timeout = Mock(status_code=408)
+    timeout.raise_for_status.side_effect = requests.HTTPError("request timeout")
+    success = Mock(status_code=200)
+    success.json.return_value = [{"id": 1}]
+    with patch("etl_wore.extractors.api_extractor.requests.get", side_effect=[timeout, success]) as get, patch("etl_wore.utils.retry.time.sleep"):
+        assert RestApiExtractor("https://example.test")._fetch_page(3) == [{"id": 1}]
+    assert get.call_args_list[0] == get.call_args_list[1]
+    timeout.close.assert_called_once()

@@ -26,3 +26,9 @@ def test_headers_are_snapshotted():
     with patch("etl_wore.extractors.api_extractor.requests.get") as get:
         source._fetch_page(1)
         assert get.call_args.kwargs["headers"] == {"Authorization": "token"}
+
+
+@pytest.mark.parametrize("headers", [{" X": "ok"}, {"X-Label": "line one\nline two"}])
+def test_malformed_header_fails_before_any_request(headers):
+    with pytest.raises(ValueError, match="header"):
+        RestApiExtractor("https://example.test", headers=headers)

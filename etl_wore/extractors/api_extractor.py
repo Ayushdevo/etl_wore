@@ -43,6 +43,11 @@ class RestApiExtractor(BaseExtractor):
             raise ValueError("page_param must be a nonempty string")
         if headers is not None and (not isinstance(headers, dict) or any(not isinstance(key, str) or not key.strip() or not isinstance(value, str) for key, value in headers.items())):
             raise ValueError("headers must map nonempty strings to strings")
+        for name, value in (headers or {}).items():
+            try:
+                requests.utils.check_header_validity((name, value))
+            except requests.exceptions.InvalidHeader:
+                raise ValueError("Invalid HTTP header name or value") from None
         self.endpoint = endpoint
         self.headers = dict(headers) if headers is not None else {}
         self.page_param = page_param

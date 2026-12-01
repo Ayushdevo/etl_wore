@@ -21,3 +21,16 @@ def test_no_content_finishes_without_parsing_json(monkeypatch):
     assert list(RestApiExtractor("https://example.test").extract()) == []
     response.json.assert_not_called()
     response.close.assert_called_once()
+
+
+@pytest.mark.parametrize("payload", [b'[{"id":1,"id":2}]', b'[{"x":1e999}]', b'[{"x":NaN}]'])
+def test_rest_rejects_ambiguous_or_nonfinite_json(monkeypatch, payload):
+    import requests
+
+    response = requests.Response()
+    response.status_code = 200
+    response._content = payload
+    response._content_consumed = True
+    monkeypatch.setattr("etl_wore.extractors.api_extractor.requests.get", Mock(return_value=response))
+    with pytest.raises(ExtractionError, match="page 1"):
+        next(RestApiExtractor("https://example.test").extract())

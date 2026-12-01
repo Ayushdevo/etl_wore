@@ -12,6 +12,7 @@ import requests
 from ..exceptions import ExtractionError
 from ..utils.retry import retry
 from .base import BaseExtractor
+from .json_extractor import _finite_float, _reject_constant, _unique_object
 
 
 class _TransientHttpError(requests.HTTPError):
@@ -78,7 +79,11 @@ class RestApiExtractor(BaseExtractor):
                 raise
             if response.status_code == 204:
                 return []
-            return response.json()
+            return response.json(
+                parse_float=_finite_float,
+                parse_constant=_reject_constant,
+                object_pairs_hook=_unique_object,
+            )
         finally:
             processing_failed = sys.exc_info()[0] is not None
             try:

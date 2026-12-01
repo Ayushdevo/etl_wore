@@ -45,7 +45,7 @@ class JsonExtractor(BaseExtractor):
             with open(self.filepath, "r", encoding=self.encoding) as f:
                 if self.is_lines:
                     for line_no, line in enumerate(f, start=1):
-                        line = line.strip()
+                        line = line.strip(" \t\r\n")
                         if line:
                             try:
                                 item = json.loads(line, parse_constant=_reject_constant, parse_float=_finite_float, object_pairs_hook=_unique_object)

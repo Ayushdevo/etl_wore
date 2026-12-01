@@ -13,3 +13,11 @@ def test_empty_collections_end_pagination(payload):
     source = RestApiExtractor('https://example.test')
     source._fetch_page = Mock(return_value=payload)
     assert list(source.extract()) == []
+
+
+def test_no_content_finishes_without_parsing_json(monkeypatch):
+    response = Mock(status_code=204)
+    monkeypatch.setattr("etl_wore.extractors.api_extractor.requests.get", Mock(return_value=response))
+    assert list(RestApiExtractor("https://example.test").extract()) == []
+    response.json.assert_not_called()
+    response.close.assert_called_once()

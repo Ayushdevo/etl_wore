@@ -76,6 +76,8 @@ class RestApiExtractor(BaseExtractor):
                 if response.status_code == 429 or 500 <= response.status_code <= 599:
                     raise _TransientHttpError(str(exc), response=response) from exc
                 raise
+            if response.status_code == 204:
+                return []
             return response.json()
         finally:
             processing_failed = sys.exc_info()[0] is not None

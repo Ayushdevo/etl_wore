@@ -1,0 +1,12 @@
+# List distinct currencies in first-seen order.
+name: currency-inventory
+batch_size: 2
+extractors:
+  - {type: json, filepath: ../../fixtures/sample_orders.json}
+transformers:
+  - type: select_fields
+    fields: [currency]
+  - type: deduplicate
+    key_fields: [currency]
+loaders:
+  - {type: jsonl, output_path: ../../output/recipes/currency-inventory.jsonl}

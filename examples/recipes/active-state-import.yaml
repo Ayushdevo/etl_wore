@@ -1,0 +1,12 @@
+# Convert padded textual state flags to booleans.
+name: active-state-import
+batch_size: 2
+extractors:
+  - {type: json, filepath: ../../fixtures/unclean_records.json}
+transformers:
+  - type: select_fields
+    fields: [id, active]
+  - type: parse_booleans
+    fields: [active]
+loaders:
+  - {type: jsonl, output_path: ../../output/recipes/active-state-import.jsonl}

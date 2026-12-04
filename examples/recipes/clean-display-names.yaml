@@ -1,0 +1,18 @@
+# Normalize Unicode, HTML entities and whitespace in display names.
+name: clean-display-names
+batch_size: 2
+extractors:
+  - {type: json, filepath: ../../fixtures/unclean_records.json}
+transformers:
+  - type: select_fields
+    fields: [name]
+  - type: unescape_html
+    fields: [name]
+  - type: normalize_unicode
+    fields: [name]
+  - type: collapse_whitespace
+    fields: [name]
+  - type: strip_text
+    fields: [name]
+loaders:
+  - {type: jsonl, output_path: ../../output/recipes/clean-display-names.jsonl}

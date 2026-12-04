@@ -1,0 +1,11 @@
+# Build nested order events for a downstream consumer.
+name: nested-order-events
+batch_size: 2
+extractors:
+  - {type: json, filepath: ../../fixtures/sample_orders.json}
+transformers:
+  - type: rename_fields
+    mapping: {order_id: order.id, customer_id: customer.id, amount: order.amount, currency: order.currency}
+  - {type: unflatten}
+loaders:
+  - {type: jsonl, output_path: ../../output/recipes/nested-order-events.jsonl}

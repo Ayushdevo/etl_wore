@@ -1,0 +1,13 @@
+# Export EUR order lines with ledger column names.
+name: eur-ledger
+batch_size: 2
+extractors:
+  - {type: json, filepath: ../../fixtures/sample_orders.json}
+transformers:
+  - {type: filter_value, field: currency, value: EUR}
+  - type: select_fields
+    fields: [order_id, amount]
+  - type: rename_fields
+    mapping: {order_id: reference, amount: amount_eur}
+loaders:
+  - {type: jsonl, output_path: ../../output/recipes/eur-ledger.jsonl}

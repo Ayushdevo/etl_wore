@@ -1,0 +1,15 @@
+# Assign each signup to its calendar month.
+name: signup-cohorts
+batch_size: 2
+extractors:
+  - {type: csv, filepath: ../../fixtures/sample_users.csv}
+transformers:
+  - type: select_fields
+    fields: [id, signup_date]
+  - type: dates
+    date_fields: [signup_date]
+    output_format: '%Y-%m'
+  - type: rename_fields
+    mapping: {signup_date: signup_month}
+loaders:
+  - {type: jsonl, output_path: ../../output/recipes/signup-cohorts.jsonl}

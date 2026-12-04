@@ -1,0 +1,16 @@
+# Convert account status labels into boolean flags.
+name: account-status-flags
+batch_size: 2
+extractors:
+  - {type: csv, filepath: ../../fixtures/sample_users.csv}
+transformers:
+  - type: select_fields
+    fields: [id, status]
+  - type: map_values
+    field: status
+    mapping: {ACTIVE: true, PENDING: false}
+    strict: true
+  - type: rename_fields
+    mapping: {status: is_active}
+loaders:
+  - {type: jsonl, output_path: ../../output/recipes/account-status-flags.jsonl}

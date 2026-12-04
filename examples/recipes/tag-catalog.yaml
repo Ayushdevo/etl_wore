@@ -1,0 +1,16 @@
+# Produce sorted distinct non-null tags per record.
+name: tag-catalog
+batch_size: 2
+extractors:
+  - {type: json, filepath: ../../fixtures/unclean_records.json}
+transformers:
+  - type: select_fields
+    fields: [id, tags]
+  - type: compact_arrays
+    fields: [tags]
+  - type: unique_arrays
+    fields: [tags]
+  - type: sort_arrays
+    fields: [tags]
+loaders:
+  - {type: jsonl, output_path: ../../output/recipes/tag-catalog.jsonl}

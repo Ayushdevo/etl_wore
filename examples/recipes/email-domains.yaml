@@ -1,0 +1,23 @@
+# Build a distinct email domain inventory.
+name: email-domains
+batch_size: 2
+extractors:
+  - {type: csv, filepath: ../../fixtures/sample_users.csv}
+transformers:
+  - type: select_fields
+    fields: [email]
+  - type: regex_extract
+    fields: [email]
+    pattern: ^[^@]+@([^@]+)$
+    group: 1
+  - type: require_fields
+    fields: [email]
+    drop_invalid: true
+  - type: string_case
+    fields: [email]
+  - type: rename_fields
+    mapping: {email: domain}
+  - type: deduplicate
+    key_fields: [domain]
+loaders:
+  - {type: jsonl, output_path: ../../output/recipes/email-domains.jsonl}

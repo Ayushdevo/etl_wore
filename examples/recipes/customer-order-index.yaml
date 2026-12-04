@@ -1,0 +1,12 @@
+# Build a customer-to-order lookup feed.
+name: customer-order-index
+batch_size: 2
+extractors:
+  - {type: json, filepath: ../../fixtures/sample_orders.json}
+transformers:
+  - type: select_fields
+    fields: [customer_id, order_id]
+  - type: deduplicate
+    key_fields: [customer_id, order_id]
+loaders:
+  - {type: jsonl, output_path: ../../output/recipes/customer-order-index.jsonl}

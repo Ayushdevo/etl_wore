@@ -1,0 +1,19 @@
+# Convert the fixture USD and EUR amounts into integer cents.
+name: order-minor-units
+batch_size: 2
+extractors:
+  - {type: json, filepath: ../../fixtures/sample_orders.json}
+transformers:
+  - type: select_fields
+    fields: [order_id, amount, currency]
+  - type: scale_numbers
+    fields: [amount]
+    factor: 100
+  - type: round_numbers
+    fields: [amount]
+  - type: schema
+    schema: {amount: int}
+  - type: rename_fields
+    mapping: {amount: amount_cents}
+loaders:
+  - {type: jsonl, output_path: ../../output/recipes/order-minor-units.jsonl}

@@ -1,0 +1,12 @@
+# Prepare a support export with masked email addresses.
+name: masked-support-export
+batch_size: 2
+extractors:
+  - {type: csv, filepath: ../../fixtures/sample_users.csv}
+transformers:
+  - type: select_fields
+    fields: [id, status, email]
+  - type: sanitize
+    mask_fields: [email]
+loaders:
+  - {type: jsonl, output_path: ../../output/recipes/masked-support-export.jsonl}

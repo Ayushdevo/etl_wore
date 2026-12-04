@@ -1,0 +1,15 @@
+# Build a deduplicated mailing list for active accounts.
+name: active-contacts
+batch_size: 2
+extractors:
+  - {type: csv, filepath: ../../fixtures/sample_users.csv}
+transformers:
+  - {type: filter_value, field: status, value: ACTIVE}
+  - type: strip_text
+    fields: [name, email]
+  - type: deduplicate
+    key_fields: [email]
+  - type: select_fields
+    fields: [name, email]
+loaders:
+  - {type: jsonl, output_path: ../../output/recipes/active-contacts.jsonl}

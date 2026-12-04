@@ -1,0 +1,13 @@
+# Export pending accounts for signup review.
+name: pending-review
+batch_size: 2
+extractors:
+  - {type: csv, filepath: ../../fixtures/sample_users.csv}
+transformers:
+  - {type: filter_value, field: status, value: PENDING}
+  - type: select_fields
+    fields: [id, signup_date]
+  - type: schema
+    schema: {id: int}
+loaders:
+  - {type: jsonl, output_path: ../../output/recipes/pending-review.jsonl}

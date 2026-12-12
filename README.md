@@ -178,6 +178,7 @@ These optional built-ins work in Python and JSON/YAML specifications. Each trans
 | `compact_arrays` | `fields` (required) | Remove only null array elements, preserving zero, false and empty strings. |
 | `unique_arrays` | `fields` (required) | Deduplicate strict JSON array values in first-seen order; distinguish booleans from numbers. |
 | `sort_arrays` | `fields` (required), `descending` | Sort homogeneous string or finite numeric arrays, optionally in descending order. |
+| `array_statistics` | `fields` (required) | Convert finite numeric arrays to count, minimum, maximum and mean; an empty array has count zero and null statistics. |
 | `slice_arrays` | `fields` (required), `start`, `stop`, `step` | Slice arrays using Python start, stop and nonzero step semantics, preserving input order. |
 | `value_lengths` | `fields` (required) | Replace text, array or object fields with their lengths; text length counts Unicode code points. |
 | `regex_extract` | `fields` (required), `pattern` (required), `group` | Extract the first regular-expression match or chosen group; unmatched fields become null. |

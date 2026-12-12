@@ -150,6 +150,7 @@ These optional built-ins work in Python and JSON/YAML specifications. Each trans
 | `require_fields` | `fields` (required), `drop_invalid`, `allow_null` | Require selected fields with explicit null and drop policies. |
 | `filter_value` | `field` (required), `value` (required), `exclude` | Keep or exclude records matching one field value; distinguish missing, null, and booleans. |
 | `filter_range` | `field` (required), `minimum`, `maximum` (at least one) | Keep numeric values within inclusive bounds; drop missing or null values. |
+| `extract_path` | `path`, `target` (required), `required`, `overwrite` | Copy a value from a list of nested object keys into a top-level field. |
 | `map_values` | `field` (required), `mapping` (required), `strict` | Map string categories to copied values; optionally reject unmapped values. |
 | `string_case` | `fields` (required), `mode` | Normalize string case using lower, upper, Unicode casefold, or title. |
 | `replace_text` | `fields` (required), `old` (required), `new` (required), `count` | Replace literal text with an optional nonnegative replacement limit. |

@@ -206,7 +206,7 @@ _TRANSFORMERS = {
     "dates": (
         DateNormalizer,
         ["date_fields"],
-        {"date_fields": lambda value: _strings(value) and bool(value), "output_format": _string},
+        {"date_fields": lambda value: _strings(value) and bool(value), "output_format": _string, "input_format": _string},
     ),
     "deduplicate": (
         DeduplicationTransformer,

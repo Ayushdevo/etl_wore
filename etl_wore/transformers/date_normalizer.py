@@ -2,19 +2,23 @@
 Date Normalizer to standard ISO 8601 formatting.
 """
 import warnings
-from datetime import timezone
+from datetime import datetime, timezone
 from typing import Dict, Any, Optional, List
 import dateutil.parser
 from .base import BaseTransformer
 from ._records import record_copy
 
 class DateNormalizer(BaseTransformer):
-    def __init__(self, date_fields: List[str], output_format: str = "%Y-%m-%dT%H:%M:%SZ"):
+    def __init__(self, date_fields: List[str], output_format: str = "%Y-%m-%dT%H:%M:%SZ",
+                 input_format: Optional[str] = None):
         super().__init__()
         if not isinstance(date_fields, (list, tuple)) or not date_fields or any(not isinstance(field, str) or not field for field in date_fields):
             raise ValueError("date_fields must be a nonempty sequence of field names")
         if not isinstance(output_format, str) or not output_format:
             raise ValueError("output_format must be a nonempty string")
+        if input_format is not None and (not isinstance(input_format, str) or not input_format.strip()):
+            raise ValueError("input_format must be a nonempty string")
+        self.input_format = input_format
         self.date_fields = tuple(dict.fromkeys(date_fields))
         self.output_format = output_format
 
@@ -26,7 +30,10 @@ class DateNormalizer(BaseTransformer):
                 try:
                     with warnings.catch_warnings():
                         warnings.simplefilter("error", dateutil.parser.UnknownTimezoneWarning)
-                        parsed = dateutil.parser.parse(str(raw_val))
+                        parsed = (
+                            datetime.strptime(str(raw_val), self.input_format)
+                            if self.input_format is not None else dateutil.parser.parse(str(raw_val))
+                        )
                     if parsed.tzinfo is None:
                         parsed = parsed.replace(tzinfo=timezone.utc)
                     parsed = parsed.astimezone(timezone.utc)

@@ -8,6 +8,17 @@ import dateutil.parser
 from .base import BaseTransformer
 from ._records import record_copy
 
+def _parse_complete_date(value):
+    # dateutil fills missing calendar fields from its default datetime.
+    # Different default years, months and days reveal whether it guessed
+    # any field. Both use midnight, which is still allowed for date-only input.
+    primary = dateutil.parser.parse(value, default=datetime(2000, 1, 1))
+    alternate = dateutil.parser.parse(value, default=datetime(2004, 2, 2))
+    if primary.date() != alternate.date():
+        raise ValueError("Expected an explicit year, month, and day")
+    return primary
+
+
 class DateNormalizer(BaseTransformer):
     def __init__(self, date_fields: List[str], output_format: str = "%Y-%m-%dT%H:%M:%SZ",
                  input_format: Optional[str] = None):
@@ -32,7 +43,7 @@ class DateNormalizer(BaseTransformer):
                         warnings.simplefilter("error", dateutil.parser.UnknownTimezoneWarning)
                         parsed = (
                             datetime.strptime(str(raw_val), self.input_format)
-                            if self.input_format is not None else dateutil.parser.parse(str(raw_val))
+                            if self.input_format is not None else _parse_complete_date(str(raw_val))
                         )
                     if parsed.tzinfo is None:
                         parsed = parsed.replace(tzinfo=timezone.utc)

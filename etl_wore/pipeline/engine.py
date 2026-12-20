@@ -11,6 +11,7 @@ from ..loaders.base import BaseLoader
 from ..logger import setup_logger
 from ..transformers.base import BaseTransformer
 from .context import PipelineContext
+from .hooks import PipelineHooks
 
 logger = setup_logger("etl_wore.pipeline.engine")
 
@@ -24,6 +25,7 @@ class Pipeline:
         self.extractors: List[BaseExtractor] = []
         self.transformers: List[BaseTransformer] = []
         self.loaders: List[BaseLoader] = []
+        self.hooks = PipelineHooks()
 
     def add_extractor(self, extractor: BaseExtractor) -> "Pipeline":
         if any(item is extractor for item in self.extractors):
@@ -49,6 +51,7 @@ class Pipeline:
 
         run_completed = False
         try:
+            self.hooks.trigger_start()
             for transformer in self.transformers:
                 if isinstance(transformer, BaseTransformer):
                     transformer.start_run()
@@ -71,6 +74,7 @@ class Pipeline:
                                 raise TransformationError("Transformers must return an object or None")
                         if curr is not None:
                             ctx.records_transformed += 1
+                            self.hooks.trigger_record(curr)
                             batch.append(deepcopy(curr))
 
                         if len(batch) >= self.batch_size:
@@ -103,6 +107,7 @@ class Pipeline:
             if close_error is not None and run_completed:
                 raise close_error
 
+        self.hooks.trigger_finish(ctx.summary())
         logger.info(f"Pipeline '{self.name}' finished. Stats: {ctx.summary()}")
         return ctx
 

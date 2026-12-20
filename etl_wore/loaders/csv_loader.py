@@ -61,6 +61,8 @@ class CsvLoader(BaseLoader):
                 writer.writeheader()
             writer.writerows(records)
             text = buffer.getvalue()
+            if '\x00' in text:
+                raise ValueError('CSV output must not contain NUL bytes')
             text.encode('utf-8')
             with open(self.output_path, mode=mode, newline="", encoding="utf-8") as f:
                 if needs_separator:

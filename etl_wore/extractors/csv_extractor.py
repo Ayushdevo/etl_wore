@@ -68,11 +68,13 @@ class CsvExtractor(BaseExtractor):
                     if reader.fieldnames is None:
                         return
                 headers = reader.fieldnames
-                if headers is not None and (any(not name for name in headers) or len(set(headers)) != len(headers)):
+                if headers is not None and (any(not name or "\x00" in name for name in headers) or len(set(headers)) != len(headers)):
                     raise ExtractionError("CSV column names must be nonempty and unique")
                 for row_idx, row in enumerate(reader):
                     if None in row or any(value is None for value in row.values()):
                         raise ExtractionError(f"CSV record at line {reader.line_num} does not match the header width")
+                    if any("\x00" in value for value in row.values()):
+                        raise ExtractionError(f"CSV record at line {reader.line_num} contains a NUL byte")
                     yield dict(row)
         except Exception as e:
             raise ExtractionError(f"Error reading CSV {self.filepath}: {e}") from e

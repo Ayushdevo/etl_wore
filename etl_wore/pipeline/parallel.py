@@ -25,10 +25,14 @@ class ParallelBatchLoader(BaseLoader):
         with self._lock:
             if self._closed:
                 raise RuntimeError("Parallel loader is closed")
+            if self._worker_error is not None:
+                raise self._worker_error
             if not records:
                 return
             if len(self.futures) >= self._pending_limit:
                 self._collect(self.futures.popleft())
+                if self._worker_error is not None:
+                    raise self._worker_error
             future = self.executor.submit(self.base_loader.load, deepcopy(records))
             self.futures.append(future)
 

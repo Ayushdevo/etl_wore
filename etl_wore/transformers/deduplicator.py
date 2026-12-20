@@ -2,6 +2,7 @@
 Deduplication transformer using key hashes.
 """
 from typing import Dict, Any, Optional, List
+import math
 from .base import BaseTransformer
 from ..exceptions import TransformationError
 
@@ -11,6 +12,8 @@ def _freeze(value):
         return (dict, frozenset((key, _freeze(item)) for key, item in value.items()))
     if isinstance(value, list):
         return (list, tuple(_freeze(item) for item in value))
+    if isinstance(value, float) and not math.isfinite(value):
+        raise TransformationError("Deduplication key must contain finite numbers")
     return (type(value), value)
 
 

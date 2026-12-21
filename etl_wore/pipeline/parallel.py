@@ -4,7 +4,7 @@ Concurrent batch loader support using ThreadPoolExecutor.
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
-from threading import Lock
+from threading import Event, Lock
 from typing import List, Dict, Any
 from ..loaders.base import BaseLoader
 
@@ -20,6 +20,7 @@ class ParallelBatchLoader(BaseLoader):
         self._worker_error = None
         self._lock = Lock()
         self._closed = False
+        self._flushed = Event()
 
     def load(self, records: List[Dict[str, Any]]):
         with self._lock:
@@ -45,20 +46,25 @@ class ParallelBatchLoader(BaseLoader):
 
     def close(self):
         with self._lock:
-            if self._closed:
-                return
+            already_closed = self._closed
             self._closed = True
+        if already_closed:
+            self._flushed.wait()
+            return
         try:
-            for future in self.futures:
-                self._collect(future)
-        finally:
-            self.executor.shutdown(wait=True)
-            self.futures.clear()
             try:
-                self.base_loader.close()
-            except Exception:
-                if self._worker_error is None:
-                    raise
-        if self._worker_error is not None:
-            raise self._worker_error
+                for future in self.futures:
+                    self._collect(future)
+            finally:
+                self.executor.shutdown(wait=True)
+                self.futures.clear()
+                try:
+                    self.base_loader.close()
+                except Exception:
+                    if self._worker_error is None:
+                        raise
+            if self._worker_error is not None:
+                raise self._worker_error
+        finally:
+            self._flushed.set()
 

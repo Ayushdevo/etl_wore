@@ -24,10 +24,10 @@ class CsvLoader(BaseLoader):
             self._append_records(records)
 
     def _append_records(self, records):
-        if not records:
-            return
-
         try:
+            records = list(records)
+            if not records:
+                return
             if any(not isinstance(record, dict) for record in records):
                 raise ValueError("CSV records must be objects")
             os.makedirs(os.path.dirname(os.path.abspath(self.output_path)), exist_ok=True)

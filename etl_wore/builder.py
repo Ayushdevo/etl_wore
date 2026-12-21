@@ -31,6 +31,7 @@ from .transformers.slice_arrays import SliceArrays
 from .transformers.value_lengths import ValueLengths
 from .transformers.regex_extract import RegexExtract
 from .transformers.parse_booleans import ParseBooleans
+from .transformers.bucket_numbers import BucketNumbers
 from .transformers.tokenize_fields import TokenizeFields
 from .transformers.parse_numbers import ParseNumbers
 from .transformers.select_fields import SelectFields
@@ -167,6 +168,7 @@ _EXTRACTORS = {
 _TRANSFORMERS = {
     'parse_numbers': (ParseNumbers, ['fields'], {'fields': _strings}),
     'tokenize_fields': (TokenizeFields, ['fields'], {'fields': _strings, 'delimiter': _string, 'unique': _boolean}),
+    'bucket_numbers': (BucketNumbers, ['fields', 'cut_points'], {'fields': _strings, 'cut_points': lambda value: isinstance(value, list)}),
     'parse_booleans': (ParseBooleans, ['fields'], {'fields': _strings}),
     'regex_extract': (RegexExtract, ['fields', 'pattern'], {'fields': _strings, 'pattern': lambda value: True, 'group': lambda value: True}),
     'value_lengths': (ValueLengths, ['fields'], {'fields': _strings}),

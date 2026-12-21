@@ -186,6 +186,7 @@ These optional built-ins work in Python and JSON/YAML specifications. Each trans
 
 | `parse_numbers` | `fields` (required) | Parse signed decimal or exponent text into finite numbers; reject ambiguity and booleans. |
 | `tokenize_fields` | `fields` (required), `delimiter`, `unique` | Split literal-delimited labels, trim whitespace, omit empty labels and optionally keep unique tokens. |
+| `bucket_numbers` | `fields` (required), `cut_points` (required) | Map numeric values into zero-based bins; exact cut points belong to the upper bin. |
 
 ### Run the cleaning example
 

@@ -9,6 +9,8 @@ from ..exceptions import TransformationError
 def _freeze(value):
     """Make nested JSON values hashable without depending on mapping order."""
     if isinstance(value, dict):
+        if any(not isinstance(key, str) for key in value):
+            raise TransformationError("Deduplication object keys must be strings")
         return (dict, frozenset((key, _freeze(item)) for key, item in value.items()))
     if isinstance(value, list):
         return (list, tuple(_freeze(item) for item in value))
@@ -22,6 +24,8 @@ class DeduplicationTransformer(BaseTransformer):
         super().__init__()
         if not isinstance(key_fields, (list, tuple)) or not key_fields or any(not isinstance(key, str) or not key for key in key_fields):
             raise ValueError("key_fields must be a nonempty sequence of field names")
+        if len(set(key_fields)) != len(key_fields):
+            raise ValueError("Deduplication key fields must be unique")
         self.key_fields = tuple(key_fields)
         self._seen_keys = set()
 

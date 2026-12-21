@@ -39,11 +39,10 @@ class JsonLinesLoader(BaseLoader):
             self._append_records(records)
 
     def _append_records(self, records):
-        if not records:
-            return
-
         try:
-            os.makedirs(os.path.dirname(os.path.abspath(self.output_path)), exist_ok=True)
+            records = list(records)
+            if not records:
+                return
             if any(not isinstance(record, dict) for record in records):
                 raise ValueError("JSONL records must be objects")
             for record in records:
@@ -52,6 +51,7 @@ class JsonLinesLoader(BaseLoader):
             # Check the complete batch before opening the destination for append.
             for line in lines:
                 line.encode('utf-8')
+            os.makedirs(os.path.dirname(os.path.abspath(self.output_path)), exist_ok=True)
             needs_separator = False
             if os.path.exists(self.output_path) and os.path.getsize(self.output_path):
                 with open(self.output_path, "rb") as existing:

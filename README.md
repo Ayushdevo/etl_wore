@@ -184,6 +184,8 @@ These optional built-ins work in Python and JSON/YAML specifications. Each trans
 | `regex_extract` | `fields` (required), `pattern` (required), `group` | Extract the first regular-expression match or chosen group; unmatched fields become null. |
 | `parse_booleans` | `fields` (required) | Parse true/false and 1/0 text or integer flags explicitly; preserve existing booleans. |
 
+| `parse_numbers` | `fields` (required) | Parse signed decimal or exponent text into finite numbers; reject ambiguity and booleans. |
+
 ### Run the cleaning example
 
 ```bash

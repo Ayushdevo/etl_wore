@@ -40,7 +40,7 @@ class CsvLoader(BaseLoader):
                     has_content = False
                 else:
                     headers = existing_headers
-            if not headers or any(not isinstance(name, str) or not name for name in headers) or len(set(headers)) != len(headers):
+            if not headers or any(not isinstance(name, str) or not name.strip() for name in headers) or len(set(headers)) != len(headers):
                 raise ValueError("CSV column names must be nonempty, unique strings")
             # Validate the whole batch before appending any rows.
             header_names = set(headers)

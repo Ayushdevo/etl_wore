@@ -68,7 +68,7 @@ class CsvExtractor(BaseExtractor):
                     if reader.fieldnames is None:
                         return
                 headers = reader.fieldnames
-                if headers is not None and (any(not name or "\x00" in name for name in headers) or len(set(headers)) != len(headers)):
+                if headers is not None and (any(not name.strip() or "\x00" in name for name in headers) or len(set(headers)) != len(headers)):
                     raise ExtractionError("CSV column names must be nonempty and unique")
                 for row_idx, row in enumerate(reader):
                     if None in row or any(value is None for value in row.values()):

@@ -202,7 +202,7 @@ _TRANSFORMERS = {
     'map_values': (MapValues, ['field', 'mapping'], {'field': lambda value: True, 'mapping': lambda value: True, 'strict': lambda value: True}),
     'filter_value': (FilterValue, ['field', 'value'], {'field': lambda value: True, 'value': lambda value: True, 'exclude': lambda value: True}),
     'filter_range': (FilterRange, ['field'], {'field': _string, 'minimum': lambda value: True, 'maximum': lambda value: True}),
-    'extract_path': (ExtractPath, ['path', 'target'], {'path': _strings, 'target': _string, 'required': _boolean, 'overwrite': _boolean}),
+    'extract_path': (ExtractPath, ['path', 'target'], {'path': lambda value: isinstance(value, list) and bool(value) and all(_string(item) or (type(item) is int and item >= 0) for item in value), 'target': _string, 'required': _boolean, 'overwrite': _boolean}),
     'require_fields': (RequireFields, ['fields'], {'fields': lambda value: True, 'drop_invalid': lambda value: True, 'allow_null': lambda value: True}),
     'coalesce': (CoalesceFields, ['fields', 'target'], {'fields': lambda value: True, 'target': lambda value: True, 'skip_empty': lambda value: True}),
     'constants': (ConstantFields, ['values'], {'values': lambda value: True, 'overwrite': lambda value: True}),

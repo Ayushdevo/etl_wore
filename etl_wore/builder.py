@@ -27,6 +27,7 @@ from .transformers.compact_arrays import CompactArrays
 from .transformers.unique_arrays import UniqueArrays
 from .transformers.sort_arrays import SortArrays
 from .transformers.array_statistics import ArrayStatistics
+from .transformers.array_quantile import ArrayQuantile
 from .transformers.slice_arrays import SliceArrays
 from .transformers.value_lengths import ValueLengths
 from .transformers.regex_extract import RegexExtract
@@ -175,6 +176,7 @@ _TRANSFORMERS = {
     'slice_arrays': (SliceArrays, ['fields'], {'fields': _strings, 'start': lambda value: True, 'stop': lambda value: True, 'step': lambda value: True}),
     'sort_arrays': (SortArrays, ['fields'], {'fields': _strings, 'descending': lambda value: True}),
     'array_statistics': (ArrayStatistics, ['fields'], {'fields': _strings}),
+    'array_quantile': (ArrayQuantile, ['fields', 'quantile'], {'fields': _strings, 'quantile': lambda value: True}),
     'unique_arrays': (UniqueArrays, ['fields'], {'fields': _strings}),
     'compact_arrays': (CompactArrays, ['fields'], {'fields': _strings}),
     'base64_decode': (Base64Decode, ['fields'], {'fields': _strings}),

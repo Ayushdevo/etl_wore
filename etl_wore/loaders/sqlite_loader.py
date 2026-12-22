@@ -40,6 +40,10 @@ class SqliteLoader(BaseLoader):
             return self._load_locked(records)
 
     def _load_locked(self, records):
+        try:
+            records = list(records)
+        except Exception as exc:
+            raise LoadingError("Unable to read SQLite record batch") from exc
         if not records:
             return
 

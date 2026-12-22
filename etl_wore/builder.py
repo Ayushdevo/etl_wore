@@ -54,6 +54,7 @@ from .transformers.split_text import SplitText
 from .transformers.join_text import JoinText
 from .transformers.truncate_text import TruncateText
 from .transformers.scale_numbers import ScaleNumbers
+from .transformers.standardize_numbers import StandardizeNumbers
 from .transformers.round_numbers import RoundNumbers
 from .transformers.clamp_numbers import ClampNumbers
 from .transformers.parse_json import ParseJsonFields
@@ -195,6 +196,7 @@ _TRANSFORMERS = {
     'clamp_numbers': (ClampNumbers, ['fields'], {'fields': lambda value: True, 'minimum': lambda value: True, 'maximum': lambda value: True}),
     'round_numbers': (RoundNumbers, ['fields'], {'fields': lambda value: True, 'digits': lambda value: True}),
     'scale_numbers': (ScaleNumbers, ['fields'], {'fields': lambda value: True, 'factor': lambda value: True, 'offset': lambda value: True}),
+    'standardize_numbers': (StandardizeNumbers, ['statistics'], {'statistics': lambda value: isinstance(value, dict)}),
     'truncate_text': (TruncateText, ['fields', 'max_length'], {'fields': lambda value: True, 'max_length': lambda value: True}),
     'join_text': (JoinText, ['fields'], {'fields': lambda value: True, 'separator': lambda value: True}),
     'split_text': (SplitText, ['fields', 'separator'], {'fields': lambda value: True, 'separator': lambda value: True, 'maxsplit': lambda value: True}),

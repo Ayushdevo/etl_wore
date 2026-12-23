@@ -162,6 +162,7 @@ These optional built-ins work in Python and JSON/YAML specifications. Each trans
 | `truncate_text` | `fields` (required), `max_length` (required) | Limit string length by Unicode code points; permit zero-length output. |
 | `scale_numbers` | `fields` (required), `factor`, `offset` | Apply a finite factor and offset, rejecting nonnumeric inputs and overflow. |
 | `standardize_numbers` | `statistics` (required) | Apply fixed training statistics, e.g. `{"age":{"mean":40,"std":10}}`; no fitting on inference records. |
+| `log1p_numbers` | `fields` (required) | Safely transform finite values greater than −1 using log(1+x), preserving zero and small increments. |
 | `round_numbers` | `fields` (required), `digits` | Round finite numbers using Python ties-to-even semantics and integer precision. |
 | `clamp_numbers` | `fields` (required), `minimum`, `maximum` | Clip finite numbers to one or two validated bounds. |
 | `parse_json` | `fields` (required) | Parse embedded JSON while rejecting duplicate keys and nonfinite numbers. |

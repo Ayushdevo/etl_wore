@@ -163,6 +163,7 @@ These optional built-ins work in Python and JSON/YAML specifications. Each trans
 | `scale_numbers` | `fields` (required), `factor`, `offset` | Apply a finite factor and offset, rejecting nonnumeric inputs and overflow. |
 | `one_hot` | `field`, `categories` (required), `unknown`, `overwrite` | Encode a fixed string vocabulary into named 0/1 fields; unknown/missing values fail by default, or use `all_zero`. |
 | `standardize_numbers` | `statistics` (required) | Apply fixed training statistics, e.g. `{"age":{"mean":40,"std":10}}`; no fitting on inference records. |
+| `ratio_fields` | `numerator`, `denominator`, `target` (required), `zero`, `overwrite` | Derive a finite ratio; missing inputs produce null, while zero denominators raise unless `zero: "null"` is configured. |
 | `log1p_numbers` | `fields` (required) | Safely transform finite values greater than −1 using log(1+x), preserving zero and small increments. |
 | `round_numbers` | `fields` (required), `digits` | Round finite numbers using Python ties-to-even semantics and integer precision. |
 | `clamp_numbers` | `fields` (required), `minimum`, `maximum` | Clip finite numbers to one or two validated bounds. |

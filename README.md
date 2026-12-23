@@ -145,6 +145,7 @@ These optional built-ins work in Python and JSON/YAML specifications. Each trans
 | `rename_fields` | `mapping` (required) | Rename fields simultaneously, support swaps, and reject overwrites. |
 | `copy_fields` | `mapping` (required), `overwrite` | Copy original field values to new destinations; reject overwrites by default. |
 | `defaults` | `values` (required), `replace_null` | Fill absent fields with independent default values; optionally replace nulls. |
+| `missing_indicators` | `mapping` (required), `overwrite` | Map source fields to boolean indicators that distinguish absent/null from observed values. Run before imputation. |
 | `constants` | `values` (required), `overwrite` | Attach constant fields such as source provenance, with optional overwrite protection. |
 | `coalesce` | `fields` (required), `target` (required), `skip_empty` | Choose the first present non-null input field, preserving zero and false. |
 | `require_fields` | `fields` (required), `drop_invalid`, `allow_null` | Require selected fields with explicit null and drop policies. |

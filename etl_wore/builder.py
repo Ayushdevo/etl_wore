@@ -40,6 +40,7 @@ from .transformers.drop_fields import DropFields
 from .transformers.rename_fields import RenameFields
 from .transformers.copy_fields import CopyFields
 from .transformers.defaults import DefaultFields
+from .transformers.missing_indicators import MissingIndicators
 from .transformers.constants import ConstantFields
 from .transformers.coalesce import CoalesceFields
 from .transformers.require_fields import RequireFields
@@ -211,6 +212,7 @@ _TRANSFORMERS = {
     'coalesce': (CoalesceFields, ['fields', 'target'], {'fields': lambda value: True, 'target': lambda value: True, 'skip_empty': lambda value: True}),
     'constants': (ConstantFields, ['values'], {'values': lambda value: True, 'overwrite': lambda value: True}),
     'defaults': (DefaultFields, ['values'], {'values': lambda value: True, 'replace_null': lambda value: True}),
+    'missing_indicators': (MissingIndicators, ['mapping'], {'mapping': lambda value: isinstance(value, dict), 'overwrite': _boolean}),
     'copy_fields': (CopyFields, ['mapping'], {'mapping': lambda value: True, 'overwrite': lambda value: True}),
     'rename_fields': (RenameFields, ['mapping'], {'mapping': lambda value: True}),
     'drop_fields': (DropFields, ['fields'], {'fields': lambda value: True}),

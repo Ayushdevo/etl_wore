@@ -48,6 +48,7 @@ from .transformers.filter_value import FilterValue
 from .transformers.filter_range import FilterRange
 from .transformers.extract_path import ExtractPath
 from .transformers.map_values import MapValues
+from .transformers.one_hot import OneHotEncode
 from .transformers.string_case import StringCase
 from .transformers.replace_text import ReplaceText
 from .transformers.regex_replace import RegexReplace
@@ -207,6 +208,7 @@ _TRANSFORMERS = {
     'replace_text': (ReplaceText, ['fields', 'old', 'new'], {'fields': lambda value: True, 'old': lambda value: True, 'new': lambda value: True, 'count': lambda value: True}),
     'string_case': (StringCase, ['fields'], {'fields': lambda value: True, 'mode': lambda value: True}),
     'map_values': (MapValues, ['field', 'mapping'], {'field': lambda value: True, 'mapping': lambda value: True, 'strict': lambda value: True}),
+    'one_hot': (OneHotEncode, ['field', 'categories'], {'field': _string, 'categories': lambda value: isinstance(value, dict), 'unknown': _string, 'overwrite': _boolean}),
     'filter_value': (FilterValue, ['field', 'value'], {'field': lambda value: True, 'value': lambda value: True, 'exclude': lambda value: True}),
     'filter_range': (FilterRange, ['field'], {'field': _string, 'minimum': lambda value: True, 'maximum': lambda value: True}),
     'extract_path': (ExtractPath, ['path', 'target'], {'path': lambda value: isinstance(value, list) and bool(value) and all(_string(item) or (type(item) is int and item >= 0) for item in value), 'target': _string, 'required': _boolean, 'overwrite': _boolean}),

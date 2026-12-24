@@ -9,7 +9,9 @@ from ..logger import setup_logger
 
 logger = setup_logger("etl_wore.utils.retry")
 
-def retry(max_attempts: int = 3, initial_delay: float = 1.0, backoff_factor: float = 2.0, exceptions=(Exception,)):
+def retry(max_attempts: int = 3, initial_delay: float = 1.0, backoff_factor: float = 2.0, exceptions=(Exception,), *, log_exception_detail=True):
+    if not isinstance(log_exception_detail, bool):
+        raise ValueError("log_exception_detail must be a boolean")
     if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or max_attempts < 1:
         raise ValueError("max_attempts must be a positive integer")
     for name, value in (("initial_delay", initial_delay), ("backoff_factor", backoff_factor)):
@@ -37,10 +39,11 @@ def retry(max_attempts: int = 3, initial_delay: float = 1.0, backoff_factor: flo
                 try:
                     return func(*args, **kwargs)
                 except exceptions as e:
+                    detail = str(e) if log_exception_detail else type(e).__name__
                     if attempt == max_attempts:
-                        logger.error(f"Max retry attempts ({max_attempts}) reached for {func.__name__}. Error: {e}")
+                        logger.error(f"Max retry attempts ({max_attempts}) reached for {func.__name__}. Error: {detail}")
                         raise
-                    logger.warning(f"Attempt {attempt} failed for {func.__name__}: {e}. Retrying in {delay:.1f}s...")
+                    logger.warning(f"Attempt {attempt} failed for {func.__name__}: {detail}. Retrying in {delay:.1f}s...")
                     time.sleep(delay)
                     delay = min(delay * backoff_factor, TIMEOUT_MAX)
                     attempt += 1

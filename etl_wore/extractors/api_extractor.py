@@ -27,13 +27,13 @@ class RestApiExtractor(BaseExtractor):
         max_pages: Optional[int] = None,
         timeout: float = 10,
     ):
-        super().__init__(name=f"RestApiExtractor({endpoint})")
+        super().__init__(name="RestApiExtractor")
         try:
             parts = urlparse(endpoint) if isinstance(endpoint, str) else None
             valid_url = parts is not None and parts.scheme in {"http", "https"} and bool(parts.hostname)
             if valid_url:
                 _ = parts.port
-                valid_url = not any(char.isspace() or ord(char) < 32 or ord(char) == 127 or char == "\\" for char in endpoint)
+                valid_url = parts.username is None and parts.password is None and not any(char.isspace() or ord(char) < 32 or ord(char) == 127 or char == "\\" for char in endpoint)
         except ValueError:
             valid_url = False
         if not valid_url:
@@ -64,7 +64,7 @@ class RestApiExtractor(BaseExtractor):
         if not math.isfinite(self.timeout) or self.timeout <= 0:
             raise ValueError("timeout must be a finite positive number")
 
-    @retry(max_attempts=3, initial_delay=1.0, exceptions=(requests.ConnectionError, requests.Timeout, _TransientHttpError))
+    @retry(max_attempts=3, initial_delay=1.0, exceptions=(requests.ConnectionError, requests.Timeout, _TransientHttpError), log_exception_detail=False)
     def _fetch_page(self, page: int) -> Dict[str, Any]:
         parts = urlsplit(self.endpoint)
         params = [(key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True)
@@ -106,9 +106,9 @@ class RestApiExtractor(BaseExtractor):
             try:
                 data = self._fetch_page(page)
             except Exception as e:
-                raise ExtractionError(
-                    f"Failed to fetch page {page} from {self.endpoint}: {e}"
-                ) from e
+                status = getattr(getattr(e, "response", None), "status_code", None)
+                detail = f"HTTP {status}" if isinstance(status, int) else type(e).__name__
+                raise ExtractionError(f"Failed to fetch REST page {page}: {detail}") from None
 
             if isinstance(data, list):
                 items = data

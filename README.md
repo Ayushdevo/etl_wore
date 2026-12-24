@@ -152,6 +152,7 @@ These optional built-ins work in Python and JSON/YAML specifications. Each trans
 | `filter_value` | `field` (required), `value` (required), `exclude` | Keep or exclude records matching one field value; distinguish missing, null, and booleans. |
 | `filter_range` | `field` (required), `minimum`, `maximum` (at least one) | Keep numeric values within inclusive bounds; drop missing or null values. |
 | `extract_path` | `path`, `target` (required), `required`, `overwrite` | Copy a nested value into a top-level field. Paths accept object keys and zero-based array indices, e.g. `["items", 0, "id"]`. |
+| `calendar_features` | `field`, `mapping` (required), `overwrite` | Derive UTC year/month/day, weekday (Monday=0), hour, minute, day-of-year and ISO week from an ISO date or timestamp. Naive dates are UTC; missing inputs produce null features. |
 | `dates` | `date_fields` (required), `input_format`, `output_format` | Normalize timestamps to UTC. Automatic parsing requires an explicit year, month, and day rather than filling missing parts from the run date. Use an input format for ambiguous dates; unparseable values stay unchanged. |
 | `map_values` | `field` (required), `mapping` (required), `strict` | Map string categories to copied values; optionally reject unmapped values. |
 | `string_case` | `fields` (required), `mode` | Normalize string case using lower, upper, Unicode casefold, or title. |

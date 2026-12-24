@@ -67,6 +67,7 @@ from .transformers.flatten import FlattenRecord
 from .transformers.unflatten import UnflattenRecord
 from .transformers.hash_fields import HashFields
 from .transformers.date_normalizer import DateNormalizer
+from .transformers.calendar_features import CalendarFeatures
 from .transformers.deduplicator import DeduplicationTransformer
 from .transformers.sanitizer import DataSanitizer
 from .transformers.schema_validator import SchemaValidator
@@ -223,6 +224,7 @@ _TRANSFORMERS = {
     'rename_fields': (RenameFields, ['mapping'], {'mapping': lambda value: True}),
     'drop_fields': (DropFields, ['fields'], {'fields': lambda value: True}),
     'select_fields': (SelectFields, ['fields'], {'fields': lambda value: True, 'require_all': lambda value: True}),
+    "calendar_features": (CalendarFeatures, ["field", "mapping"], {"field": _string, "mapping": lambda value: isinstance(value, dict), "overwrite": _boolean}),
     "dates": (
         DateNormalizer,
         ["date_fields"],
